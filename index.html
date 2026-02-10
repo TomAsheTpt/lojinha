@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lojinha Favela Brass</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #3E0B59 0%, #5A0E7A 100%);
+            min-height: 100vh;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        /* Password overlay */
+        #password-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #3E0B59 0%, #5A0E7A 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        #password-overlay.hidden { display: none; }
+        .password-box {
+            background: rgba(255,255,255,0.05);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .password-box h2 { color: #FEF100; margin-bottom: 10px; }
+        .password-box p { color: rgba(255,255,255,0.6); margin-bottom: 20px; }
+        .password-box input {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            width: 250px;
+            margin-bottom: 15px;
+        }
+        .password-box input::placeholder { color: rgba(255,255,255,0.4); }
+        .password-box button {
+            display: block;
+            width: 100%;
+            padding: 12px 30px;
+            background: #FEF100;
+            color: #3E0B59;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .password-box button:hover { background: #fff; }
+        .password-box .error {
+            color: #E74C3C;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .main-content { display: none; }
+        .main-content.visible { display: block; }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, #FEF100, #62CC3C);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        .header .subtitle {
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FEF100;
+        }
+        .stat-card .label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 4px;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .section h2 {
+            color: #FEF100;
+            font-size: 18px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            padding: 8px 10px;
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        td {
+            padding: 8px 10px;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        tr:hover td {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.3);
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px 12px; }
+            .stock-grid { grid-template-columns: repeat(2, 1fr); }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            table { font-size: 12px; }
+            td, th { padding: 6px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Protection -->
+    <div id="password-overlay">
+        <div class="password-box">
+            <h2>Lojinha Favela Brass</h2>
+            <p>Acesso restrito para equipe</p>
+            <input type="password" id="password-input" placeholder="Senha" onkeypress="if(event.key==='Enter')checkPassword()">
+            <button onclick="checkPassword()">Entrar</button>
+            <p class="error" id="password-error">Senha incorreta</p>
+        </div>
+    </div>
+
+    <div class="main-content" id="main-content">
+        <div class="container">
+            <div class="header">
+                <h1>Lojinha Favela Brass</h1>
+                <div class="subtitle">Atualizado 10/02/2026 13:28</div>
+            </div>
+
+            <!-- Summary stats -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="value">0</div>
+                    <div class="label">Itens em estoque</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">0</div>
+                    <div class="label">Unidades vendidas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" style="font-size:18px;">R$ 0,00</div>
+                    <div class="label">Receita este mês</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" style="font-size:18px;">R$ 0,00</div>
+                    <div class="label">Receita total</div>
+                </div>
+            </div>
+
+            <!-- Stock -->
+            <div class="section">
+                <h2>📦 Estoque Atual</h2>
+                <div class="stock-grid">
+                    
+        <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;border:1px solid rgba(255,255,255,0.1);text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">🧢</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Boné</div>
+            <div style="font-size:32px;font-weight:700;color:#E74C3C;">0</div>
+            <div style="margin-top:6px;"><span style="font-size:11px;background:rgba(231,76,60,0.2);color:#E74C3C;padding:2px 8px;border-radius:4px;">SEM ESTOQUE</span></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;border:1px solid rgba(255,255,255,0.1);text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">👕</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Camiseta G</div>
+            <div style="font-size:32px;font-weight:700;color:#E74C3C;">0</div>
+            <div style="margin-top:6px;"><span style="font-size:11px;background:rgba(231,76,60,0.2);color:#E74C3C;padding:2px 8px;border-radius:4px;">SEM ESTOQUE</span></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;border:1px solid rgba(255,255,255,0.1);text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">👕</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Camiseta GG</div>
+            <div style="font-size:32px;font-weight:700;color:#E74C3C;">0</div>
+            <div style="margin-top:6px;"><span style="font-size:11px;background:rgba(231,76,60,0.2);color:#E74C3C;padding:2px 8px;border-radius:4px;">SEM ESTOQUE</span></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;border:1px solid rgba(255,255,255,0.1);text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">👕</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Camiseta M</div>
+            <div style="font-size:32px;font-weight:700;color:#E74C3C;">0</div>
+            <div style="margin-top:6px;"><span style="font-size:11px;background:rgba(231,76,60,0.2);color:#E74C3C;padding:2px 8px;border-radius:4px;">SEM ESTOQUE</span></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;border:1px solid rgba(255,255,255,0.1);text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">👕</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Camiseta P</div>
+            <div style="font-size:32px;font-weight:700;color:#E74C3C;">0</div>
+            <div style="margin-top:6px;"><span style="font-size:11px;background:rgba(231,76,60,0.2);color:#E74C3C;padding:2px 8px;border-radius:4px;">SEM ESTOQUE</span></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;border:1px solid rgba(255,255,255,0.1);text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">🛍️</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Ecobag</div>
+            <div style="font-size:32px;font-weight:700;color:#E74C3C;">0</div>
+            <div style="margin-top:6px;"><span style="font-size:11px;background:rgba(231,76,60,0.2);color:#E74C3C;padding:2px 8px;border-radius:4px;">SEM ESTOQUE</span></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;border:1px solid rgba(255,255,255,0.1);text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">🥤</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Ecocopo</div>
+            <div style="font-size:32px;font-weight:700;color:#E74C3C;">0</div>
+            <div style="margin-top:6px;"><span style="font-size:11px;background:rgba(231,76,60,0.2);color:#E74C3C;padding:2px 8px;border-radius:4px;">SEM ESTOQUE</span></div>
+        </div>
+                </div>
+            </div>
+
+            <!-- Recent Sales -->
+            <div class="section">
+                <h2>💰 Vendas Recentes</h2>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Produto</th>
+                                <th style="text-align:center;">Qtd</th>
+                                <th style="text-align:right;">Preço Un.</th>
+                                <th style="text-align:right;">Total</th>
+                                <th>Pagamento</th>
+                                <th>Evento</th>
+                                <th>Por</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="8" style="text-align:center;color:rgba(255,255,255,0.4);padding:30px;">Nenhuma venda registrada ainda</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Monthly Summary -->
+            <div class="section">
+                <h2>📊 Resumo Mensal</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th style="text-align:center;">Vendas</th>
+                            <th style="text-align:center;">Unidades</th>
+                            <th style="text-align:right;">Receita</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,0.4);padding:20px;">Sem dados ainda</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Product Ranking -->
+            
+
+            <div class="footer">
+                Favela Brass &middot; Atualizado 10/02/2026 13:28
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_PASSWORD = 'amigosdacacilda';
+
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            if (input === CORRECT_PASSWORD) {
+                document.getElementById('password-overlay').classList.add('hidden');
+                document.getElementById('main-content').classList.add('visible');
+                localStorage.setItem('fb-lojinha-auth', 'true');
+            } else {
+                document.getElementById('password-error').style.display = 'block';
+                document.getElementById('password-input').value = '';
+            }
+        }
+
+        if (localStorage.getItem('fb-lojinha-auth') === 'true') {
+            document.getElementById('password-overlay').classList.add('hidden');
+            document.getElementById('main-content').classList.add('visible');
+        }
+    </script>
+</body>
+</html>
